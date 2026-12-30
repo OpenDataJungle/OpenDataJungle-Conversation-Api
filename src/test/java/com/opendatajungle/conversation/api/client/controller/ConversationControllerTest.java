@@ -41,7 +41,7 @@ class ConversationControllerTest {
     void create_shouldReturnMappedConversation_whenRequestIsValid() {
         // Given
         ConversationRequest request = new ConversationRequest("Trip planning", "You are a travel assistant");
-        Conversation conversation = new Conversation(UUID.randomUUID(), "user-1", "Trip planning",
+        Conversation conversation = new Conversation(UUID.randomUUID(), UUID.randomUUID(), "Trip planning",
                 "You are a travel assistant", Instant.now(), null);
         when(conversationService.create("Trip planning", "You are a travel assistant")).thenReturn(conversation);
 
@@ -55,7 +55,7 @@ class ConversationControllerTest {
     @Test
     void listUserConversations_shouldReturnMappedConversations_whenServiceReturnsResults() {
         // Given
-        Conversation conversation = new Conversation(UUID.randomUUID(), "user-1", "Trip planning",
+        Conversation conversation = new Conversation(UUID.randomUUID(), UUID.randomUUID(), "Trip planning",
                 null, Instant.now(), null);
         when(conversationService.findAllByUser()).thenReturn(List.of(conversation));
 
@@ -82,7 +82,7 @@ class ConversationControllerTest {
     void getConversation_shouldReturnMappedConversation_whenFound() {
         // Given
         UUID id = UUID.randomUUID();
-        Conversation conversation = new Conversation(id, "user-1", "Trip planning", null, Instant.now(), null);
+        Conversation conversation = new Conversation(id, UUID.randomUUID(), "Trip planning", null, Instant.now(), null);
         when(conversationService.findById(id)).thenReturn(conversation);
 
         // When
@@ -97,7 +97,7 @@ class ConversationControllerTest {
         // Given
         UUID id = UUID.randomUUID();
         UpdateConversationRequest request = new UpdateConversationRequest("New title", "New system message");
-        Conversation conversation = new Conversation(id, "user-1", "New title", "New system message", Instant.now(), Instant.now());
+        Conversation conversation = new Conversation(id, UUID.randomUUID(), "New title", "New system message", Instant.now(), Instant.now());
         when(conversationService.update(id, "New title", "New system message")).thenReturn(conversation);
 
         // When
@@ -153,7 +153,7 @@ class ConversationControllerTest {
     @Test
     void listAllConversations_shouldReturnMappedConversations_whenServiceReturnsResults() {
         // Given
-        Conversation conversation = new Conversation(UUID.randomUUID(), "user-2", "Admin view", null, Instant.now(), null);
+        Conversation conversation = new Conversation(UUID.randomUUID(), UUID.randomUUID(), "Admin view", null, Instant.now(), null);
         when(conversationService.findAll()).thenReturn(List.of(conversation));
 
         // When

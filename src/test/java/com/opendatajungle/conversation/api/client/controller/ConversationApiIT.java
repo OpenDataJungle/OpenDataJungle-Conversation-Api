@@ -3,7 +3,9 @@ package com.opendatajungle.conversation.api.client.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opendatajungle.conversation.api.business.model.ChatResult;
 import com.opendatajungle.conversation.api.business.service.ChatService;
+import com.opendatajungle.conversation.api.infra.repository.ReferenceDataRepository;
 import com.opendatajungle.conversation.api.testconfig.TestcontainersConfiguration;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,7 +24,6 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -39,6 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ConversationApiIT {
 
     private static final String CONVERSATIONS_PATH = "/api/v1/conversations";
+    // The anonymous user seeded by init-reference-data.sql.
+    private static final UUID ANONYMOUS_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private final ObjectMapper objectMapper = new ObjectMapper();
     @Autowired
     private MockMvc mockMvc;
@@ -48,6 +51,14 @@ class ConversationApiIT {
      */
     @MockitoBean
     private ChatService chatService;
+
+    @MockitoBean
+    private ReferenceDataRepository referenceDataRepository;
+
+    @BeforeEach
+    void setUp() {
+        when(referenceDataRepository.getCurrentUserId()).thenReturn(ANONYMOUS_USER_ID);
+    }
 
     @Test
     void create_shouldCreateConversation_whenValidRequest() throws Exception {
@@ -59,7 +70,7 @@ class ConversationApiIT {
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.title").value("Trip planning"))
                 .andExpect(jsonPath("$.system_message").value("You are a travel assistant"))
-                .andExpect(jsonPath("$.user_id").value("anonymous"));
+                .andExpect(jsonPath("$.user_id").value(ANONYMOUS_USER_ID.toString()));
     }
 
     @Test

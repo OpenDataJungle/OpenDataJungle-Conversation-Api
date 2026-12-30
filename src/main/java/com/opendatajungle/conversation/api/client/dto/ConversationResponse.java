@@ -10,7 +10,7 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ConversationResponse(
         @JsonProperty("id") UUID id,
-        @JsonProperty("user_id") String userId,
+        @JsonProperty("user_id") UUID userId,
         @JsonProperty("title") String title,
         @JsonProperty("system_message") String systemMessage,
         @JsonProperty("created_at") Instant createdAt,

@@ -14,16 +14,17 @@ class ConversationResponseTest {
     void map_shouldReturnResponseWithAllFields_fromConversation() {
         // Given
         UUID id = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
         Instant createdAt = Instant.now();
         Instant lastMessageAt = createdAt.plusSeconds(300);
-        Conversation conversation = new Conversation(id, "user-1", "Trip planning", "You are a travel assistant", createdAt, lastMessageAt);
+        Conversation conversation = new Conversation(id, userId, "Trip planning", "You are a travel assistant", createdAt, lastMessageAt);
 
         // When
         ConversationResponse response = new ConversationResponse(conversation);
 
         // Then
         assertThat(response.id()).isEqualTo(id);
-        assertThat(response.userId()).isEqualTo("user-1");
+        assertThat(response.userId()).isEqualTo(userId);
         assertThat(response.title()).isEqualTo("Trip planning");
         assertThat(response.systemMessage()).isEqualTo("You are a travel assistant");
         assertThat(response.createdAt()).isEqualTo(createdAt);

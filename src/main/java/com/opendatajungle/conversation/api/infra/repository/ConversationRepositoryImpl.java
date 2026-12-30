@@ -5,6 +5,7 @@ import com.opendatajungle.conversation.api.business.model.Conversation;
 import com.opendatajungle.conversation.api.business.repository.ConversationRepository;
 import com.opendatajungle.conversation.api.infra.entity.ConversationEntity;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -22,6 +23,7 @@ public class ConversationRepositoryImpl implements ConversationRepository {
     }
 
     @Override
+    @Transactional
     public void updateLastMessageAtToNow(Conversation conversation) {
         Instant now = DateUtils.now();
         conversationJpaRepository.updateLastMessageAt(conversation.getId(), now);
@@ -29,12 +31,12 @@ public class ConversationRepositoryImpl implements ConversationRepository {
     }
 
     @Override
-    public Optional<Conversation> findByIdAndUserId(UUID conversationId, String userId) {
+    public Optional<Conversation> findByIdAndUserId(UUID conversationId, UUID userId) {
         return conversationJpaRepository.findByIdAndUserId(conversationId, userId).map(this::toConversation);
     }
 
     @Override
-    public List<Conversation> findAllByUserId(String userId) {
+    public List<Conversation> findAllByUserId(UUID userId) {
         return conversationJpaRepository.findAllByUserId(userId).stream()
                 .map(this::toConversation)
                 .toList();

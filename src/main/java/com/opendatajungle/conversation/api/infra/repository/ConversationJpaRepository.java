@@ -12,11 +12,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ConversationJpaRepository extends JpaRepository<ConversationEntity, UUID> {
-    List<ConversationEntity> findAllByUserId(String userId);
+    List<ConversationEntity> findAllByUserId(UUID userId);
 
-    Optional<ConversationEntity> findByIdAndUserId(UUID id, String userId);
+    Optional<ConversationEntity> findByIdAndUserId(UUID id, UUID userId);
 
-    @Modifying(clearAutomatically = true)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ConversationEntity c SET c.lastMessageAt = :lastMessageAt WHERE c.id = :id")
     void updateLastMessageAt(@Param("id") UUID id, @Param("lastMessageAt") Instant lastMessageAt);
 }

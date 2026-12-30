@@ -24,6 +24,7 @@ import static org.mockito.Mockito.when;
 class ConversationRepositoryImplTest {
 
     private final UUID conversationId = UUID.randomUUID();
+    private final UUID userId = UUID.randomUUID();
     private final Instant createdAt = Instant.parse("2024-01-01T10:00:00Z");
     private final Instant lastMessageAt = Instant.parse("2024-01-02T10:00:00Z");
     @Mock
@@ -32,13 +33,13 @@ class ConversationRepositoryImplTest {
     private ConversationRepositoryImpl conversationRepositoryImpl;
 
     private Conversation buildConversation() {
-        return new Conversation(conversationId, "user-1", "title", "system message", createdAt, lastMessageAt);
+        return new Conversation(conversationId, userId, "title", "system message", createdAt, lastMessageAt);
     }
 
     private ConversationEntity buildEntity() {
         ConversationEntity entity = new ConversationEntity();
         entity.setId(conversationId);
-        entity.setUserId("user-1");
+        entity.setUserId(userId);
         entity.setTitle("title");
         entity.setSystemMessage("system message");
         entity.setCreatedAt(createdAt);
@@ -60,14 +61,14 @@ class ConversationRepositoryImplTest {
         verify(conversationJpaRepository).save(captor.capture());
         ConversationEntity persistedEntity = captor.getValue();
         assertThat(persistedEntity.getId()).isEqualTo(conversationId);
-        assertThat(persistedEntity.getUserId()).isEqualTo("user-1");
+        assertThat(persistedEntity.getUserId()).isEqualTo(userId);
         assertThat(persistedEntity.getTitle()).isEqualTo("title");
         assertThat(persistedEntity.getSystemMessage()).isEqualTo("system message");
         assertThat(persistedEntity.getCreatedAt()).isEqualTo(createdAt);
         assertThat(persistedEntity.getLastMessageAt()).isEqualTo(lastMessageAt);
 
         assertThat(saved.getId()).isEqualTo(conversationId);
-        assertThat(saved.getUserId()).isEqualTo("user-1");
+        assertThat(saved.getUserId()).isEqualTo(userId);
         assertThat(saved.getTitle()).isEqualTo("title");
         assertThat(saved.getSystemMessage()).isEqualTo("system message");
         assertThat(saved.getCreatedAt()).isEqualTo(createdAt);
@@ -91,10 +92,10 @@ class ConversationRepositoryImplTest {
     @Test
     void findByIdAndUserId_shouldReturnMappedConversation_whenFound() {
         // Given
-        when(conversationJpaRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.of(buildEntity()));
+        when(conversationJpaRepository.findByIdAndUserId(conversationId, userId)).thenReturn(Optional.of(buildEntity()));
 
         // When
-        Optional<Conversation> result = conversationRepositoryImpl.findByIdAndUserId(conversationId, "user-1");
+        Optional<Conversation> result = conversationRepositoryImpl.findByIdAndUserId(conversationId, userId);
 
         // Then
         assertThat(result).isPresent();
@@ -104,10 +105,10 @@ class ConversationRepositoryImplTest {
     @Test
     void findByIdAndUserId_shouldReturnEmpty_whenNotFound() {
         // Given
-        when(conversationJpaRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.empty());
+        when(conversationJpaRepository.findByIdAndUserId(conversationId, userId)).thenReturn(Optional.empty());
 
         // When
-        Optional<Conversation> result = conversationRepositoryImpl.findByIdAndUserId(conversationId, "user-1");
+        Optional<Conversation> result = conversationRepositoryImpl.findByIdAndUserId(conversationId, userId);
 
         // Then
         assertThat(result).isEmpty();
@@ -116,10 +117,10 @@ class ConversationRepositoryImplTest {
     @Test
     void findAllByUserId_shouldReturnMappedConversations() {
         // Given
-        when(conversationJpaRepository.findAllByUserId("user-1")).thenReturn(List.of(buildEntity()));
+        when(conversationJpaRepository.findAllByUserId(userId)).thenReturn(List.of(buildEntity()));
 
         // When
-        List<Conversation> result = conversationRepositoryImpl.findAllByUserId("user-1");
+        List<Conversation> result = conversationRepositoryImpl.findAllByUserId(userId);
 
         // Then
         assertThat(result).hasSize(1);

@@ -3,14 +3,19 @@ package com.opendatajungle.conversation.api.infra.conf;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.opendatajungle.commons.business.service.AuthenticationUseCase;
 import com.opendatajungle.conversation.api.business.service.ChatService;
+import com.opendatajungle.conversation.api.business.service.ReferenceDataUseCase;
 import com.opendatajungle.conversation.api.infra.properties.LlmProperties;
 import com.opendatajungle.conversation.api.infra.properties.McpProperties;
 import com.opendatajungle.conversation.api.infra.properties.OpenDataJungleKnowledgeApiProperties;
+import com.opendatajungle.conversation.api.infra.properties.OpenDataJungleReferenceDataApiProperties;
+import com.opendatajungle.conversation.api.infra.repository.ReferenceDataRepository;
 import com.opendatajungle.conversation.api.infra.service.ChatServiceImpl;
+import com.opendatajungle.conversation.api.infra.service.CurrentUserIdCache;
 import com.opendatajungle.conversation.api.infra.service.LlmModelService;
 import com.opendatajungle.conversation.api.infra.service.LlmModelServiceImpl;
 import com.opendatajungle.conversation.api.infra.service.McpClientService;
 import com.opendatajungle.conversation.api.infra.service.McpClientServiceImpl;
+import com.opendatajungle.conversation.api.infra.service.ReferenceDataService;
 import com.opendatajungle.conversation.api.infra.service.ResourceContentService;
 import com.opendatajungle.conversation.api.infra.service.ResourceContentServiceImpl;
 import com.opendatajungle.conversation.api.infra.service.SearchService;
@@ -27,6 +32,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.context.annotation.RequestScope;
 
 import java.util.List;
 
@@ -67,6 +73,27 @@ public class InfraServicesConfiguration {
             OpenDataJungleKnowledgeApiProperties properties,
             AuthenticationUseCase authenticationService) {
         return new ResourceContentServiceImpl(restClientBuilder, properties, authenticationService);
+    }
+
+    @Bean
+    @RequestScope
+    public CurrentUserIdCache currentUserIdCache() {
+        return new CurrentUserIdCache();
+    }
+
+    @Bean
+    public ReferenceDataRepository referenceDataRepository(
+            RestClient.Builder restClientBuilder,
+            OpenDataJungleReferenceDataApiProperties openDataJungleReferenceDataApiProperties,
+            AuthenticationUseCase authenticationService,
+            CurrentUserIdCache currentUserIdCache) {
+        return new ReferenceDataRepository(restClientBuilder, openDataJungleReferenceDataApiProperties, authenticationService, currentUserIdCache);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(ReferenceDataUseCase.class)
+    public ReferenceDataUseCase referenceDataService(ReferenceDataRepository referenceDataRepository) {
+        return new ReferenceDataService(referenceDataRepository);
     }
 
     @Bean

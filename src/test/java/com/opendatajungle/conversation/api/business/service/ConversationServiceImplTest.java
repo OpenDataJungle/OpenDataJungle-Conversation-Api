@@ -2,7 +2,6 @@ package com.opendatajungle.conversation.api.business.service;
 
 import com.opendatajungle.commons.business.exception.NotFoundException;
 import com.opendatajungle.commons.business.exception.ParamException;
-import com.opendatajungle.commons.business.service.AuthenticationUseCase;
 import com.opendatajungle.conversation.api.business.model.ChatResult;
 import com.opendatajungle.conversation.api.business.model.Conversation;
 import com.opendatajungle.conversation.api.business.model.ConversationMessage;
@@ -32,6 +31,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ConversationServiceImplTest {
 
+    private static final UUID USER_ID = UUID.randomUUID();
+
     @Mock
     private ConversationRepository conversationRepository;
 
@@ -39,7 +40,7 @@ class ConversationServiceImplTest {
     private ConversationMessageRepository conversationMessageRepository;
 
     @Mock
-    private AuthenticationUseCase authenticationService;
+    private ReferenceDataUseCase referenceDataUseCase;
 
     @Mock
     private ChatService chatService;
@@ -50,7 +51,7 @@ class ConversationServiceImplTest {
     @Test
     void create_shouldSaveNewConversationWithGeneratedIdAndCurrentUser() {
         // Given
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
         when(conversationRepository.save(any(Conversation.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
@@ -61,7 +62,7 @@ class ConversationServiceImplTest {
         verify(conversationRepository).save(captor.capture());
         Conversation saved = captor.getValue();
         assertThat(saved.getId()).isNotNull();
-        assertThat(saved.getUserId()).isEqualTo("user-1");
+        assertThat(saved.getUserId()).isEqualTo(USER_ID);
         assertThat(saved.getTitle()).isEqualTo("My title");
         assertThat(saved.getSystemMessage()).isEqualTo("You are helpful");
         assertThat(saved.getCreatedAt()).isNotNull();
@@ -73,9 +74,9 @@ class ConversationServiceImplTest {
     void findById_shouldReturnConversation_whenFoundForCurrentUser() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        Conversation conversation = new Conversation(conversationId, "user-1", "title", "system", Instant.now(), Instant.now());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.of(conversation));
+        Conversation conversation = new Conversation(conversationId, USER_ID, "title", "system", Instant.now(), Instant.now());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.of(conversation));
 
         // When
         Conversation result = conversationService.findById(conversationId);
@@ -88,8 +89,8 @@ class ConversationServiceImplTest {
     void findById_shouldThrowNotFoundException_whenConversationNotFoundForCurrentUser() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.empty());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.empty());
 
         // When & Then
         assertThatThrownBy(() -> conversationService.findById(conversationId))
@@ -100,9 +101,9 @@ class ConversationServiceImplTest {
     @Test
     void findAllByUser_shouldReturnConversationsForCurrentUser() {
         // Given
-        Conversation conversation = new Conversation(UUID.randomUUID(), "user-1", "title", "system", Instant.now(), Instant.now());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findAllByUserId("user-1")).thenReturn(List.of(conversation));
+        Conversation conversation = new Conversation(UUID.randomUUID(), USER_ID, "title", "system", Instant.now(), Instant.now());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findAllByUserId(USER_ID)).thenReturn(List.of(conversation));
 
         // When
         List<Conversation> result = conversationService.findAllByUser();
@@ -114,7 +115,7 @@ class ConversationServiceImplTest {
     @Test
     void findAll_shouldReturnAllConversations() {
         // Given
-        Conversation conversation = new Conversation(UUID.randomUUID(), "user-1", "title", "system", Instant.now(), Instant.now());
+        Conversation conversation = new Conversation(UUID.randomUUID(), USER_ID, "title", "system", Instant.now(), Instant.now());
         when(conversationRepository.findAll()).thenReturn(List.of(conversation));
 
         // When
@@ -128,9 +129,9 @@ class ConversationServiceImplTest {
     void update_shouldUpdateTitleAndSystemMessage_whenBothProvided() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        Conversation conversation = new Conversation(conversationId, "user-1", "old title", "old system", Instant.now(), Instant.now());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.of(conversation));
+        Conversation conversation = new Conversation(conversationId, USER_ID, "old title", "old system", Instant.now(), Instant.now());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.of(conversation));
         when(conversationRepository.save(any(Conversation.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
@@ -146,9 +147,9 @@ class ConversationServiceImplTest {
     void update_shouldKeepExistingTitle_whenTitleIsNull() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        Conversation conversation = new Conversation(conversationId, "user-1", "old title", "old system", Instant.now(), Instant.now());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.of(conversation));
+        Conversation conversation = new Conversation(conversationId, USER_ID, "old title", "old system", Instant.now(), Instant.now());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.of(conversation));
         when(conversationRepository.save(any(Conversation.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
@@ -163,9 +164,9 @@ class ConversationServiceImplTest {
     void update_shouldKeepExistingSystemMessage_whenSystemMessageIsBlank() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        Conversation conversation = new Conversation(conversationId, "user-1", "old title", "old system", Instant.now(), Instant.now());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.of(conversation));
+        Conversation conversation = new Conversation(conversationId, USER_ID, "old title", "old system", Instant.now(), Instant.now());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.of(conversation));
         when(conversationRepository.save(any(Conversation.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
@@ -180,8 +181,8 @@ class ConversationServiceImplTest {
     void update_shouldThrowNotFoundException_whenConversationNotFound() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.empty());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.empty());
 
         // When & Then
         assertThatThrownBy(() -> conversationService.update(conversationId, "new title", "new system"))
@@ -209,11 +210,11 @@ class ConversationServiceImplTest {
         // Given
         UUID id1 = UUID.randomUUID();
         UUID id2 = UUID.randomUUID();
-        Conversation conversation1 = new Conversation(id1, "user-1", "title1", "system1", Instant.now(), Instant.now());
-        Conversation conversation2 = new Conversation(id2, "user-1", "title2", "system2", Instant.now(), Instant.now());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(id1, "user-1")).thenReturn(Optional.of(conversation1));
-        when(conversationRepository.findByIdAndUserId(id2, "user-1")).thenReturn(Optional.of(conversation2));
+        Conversation conversation1 = new Conversation(id1, USER_ID, "title1", "system1", Instant.now(), Instant.now());
+        Conversation conversation2 = new Conversation(id2, USER_ID, "title2", "system2", Instant.now(), Instant.now());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(id1, USER_ID)).thenReturn(Optional.of(conversation1));
+        when(conversationRepository.findByIdAndUserId(id2, USER_ID)).thenReturn(Optional.of(conversation2));
 
         // When
         conversationService.deleteByIds(List.of(id1, id2));
@@ -227,10 +228,10 @@ class ConversationServiceImplTest {
         // Given
         UUID id1 = UUID.randomUUID();
         UUID id2 = UUID.randomUUID();
-        Conversation conversation1 = new Conversation(id1, "user-1", "title1", "system1", Instant.now(), Instant.now());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(id1, "user-1")).thenReturn(Optional.of(conversation1));
-        when(conversationRepository.findByIdAndUserId(id2, "user-1")).thenReturn(Optional.empty());
+        Conversation conversation1 = new Conversation(id1, USER_ID, "title1", "system1", Instant.now(), Instant.now());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(id1, USER_ID)).thenReturn(Optional.of(conversation1));
+        when(conversationRepository.findByIdAndUserId(id2, USER_ID)).thenReturn(Optional.empty());
 
         // When & Then
         assertThatThrownBy(() -> conversationService.deleteByIds(List.of(id1, id2)))
@@ -266,10 +267,10 @@ class ConversationServiceImplTest {
         // Given
         UUID conversationId = UUID.randomUUID();
         SendChatMessageCommand command = new SendChatMessageCommand(conversationId, "hello", List.of(), Set.of(), "gpt-4");
-        Conversation conversation = new Conversation(conversationId, "user-1", "title", "system message", Instant.now(), Instant.now());
+        Conversation conversation = new Conversation(conversationId, USER_ID, "title", "system message", Instant.now(), Instant.now());
         ChatResult chatResult = new ChatResult("hi there", List.of());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.of(conversation));
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.of(conversation));
         when(chatService.chat(command, "system message")).thenReturn(chatResult);
 
         // When
@@ -284,10 +285,10 @@ class ConversationServiceImplTest {
     void getMessages_shouldReturnMessages_whenConversationExists() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        Conversation conversation = new Conversation(conversationId, "user-1", "title", "system", Instant.now(), Instant.now());
+        Conversation conversation = new Conversation(conversationId, USER_ID, "title", "system", Instant.now(), Instant.now());
         ConversationMessage message = new ConversationMessage(UUID.randomUUID(), conversationId, "USER", "hello", Instant.now(), List.of());
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.of(conversation));
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.of(conversation));
         when(conversationMessageRepository.findAllByConversationId(conversationId)).thenReturn(List.of(message));
 
         // When
@@ -301,8 +302,8 @@ class ConversationServiceImplTest {
     void getMessages_shouldThrowNotFoundException_whenConversationDoesNotExist() {
         // Given
         UUID conversationId = UUID.randomUUID();
-        when(authenticationService.getCurrentUser()).thenReturn("user-1");
-        when(conversationRepository.findByIdAndUserId(conversationId, "user-1")).thenReturn(Optional.empty());
+        when(referenceDataUseCase.getCurrentUserId()).thenReturn(USER_ID);
+        when(conversationRepository.findByIdAndUserId(conversationId, USER_ID)).thenReturn(Optional.empty());
 
         // When & Then
         assertThatThrownBy(() -> conversationService.getMessages(conversationId))

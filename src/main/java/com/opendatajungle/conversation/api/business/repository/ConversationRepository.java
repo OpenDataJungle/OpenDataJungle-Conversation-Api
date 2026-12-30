@@ -11,9 +11,9 @@ public interface ConversationRepository {
 
     void updateLastMessageAtToNow(Conversation conversation);
 
-    Optional<Conversation> findByIdAndUserId(UUID conversationId, String userId);
+    Optional<Conversation> findByIdAndUserId(UUID conversationId, UUID userId);
 
-    List<Conversation> findAllByUserId(String userId);
+    List<Conversation> findAllByUserId(UUID userId);
 
     List<Conversation> findAll();
 

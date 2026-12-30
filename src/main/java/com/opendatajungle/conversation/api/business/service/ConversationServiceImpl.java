@@ -2,7 +2,6 @@ package com.opendatajungle.conversation.api.business.service;
 
 import com.opendatajungle.commons.business.exception.NotFoundException;
 import com.opendatajungle.commons.business.exception.ParamException;
-import com.opendatajungle.commons.business.service.AuthenticationUseCase;
 import com.opendatajungle.commons.util.CollectionUtils;
 import com.opendatajungle.commons.util.DateUtils;
 import com.opendatajungle.commons.util.StringUtils;
@@ -20,22 +19,22 @@ import java.util.UUID;
 public class ConversationServiceImpl implements ConversationService {
     private final ConversationRepository conversationRepository;
     private final ConversationMessageRepository conversationMessageRepository;
-    private final AuthenticationUseCase authenticationService;
+    private final ReferenceDataUseCase referenceDataUseCase;
     private final ChatService chatService;
 
     public ConversationServiceImpl(ConversationRepository conversationRepository,
                                    ConversationMessageRepository conversationMessageRepository,
-                                   AuthenticationUseCase authenticationService,
+                                   ReferenceDataUseCase referenceDataUseCase,
                                    ChatService chatService) {
         this.conversationRepository = conversationRepository;
         this.conversationMessageRepository = conversationMessageRepository;
-        this.authenticationService = authenticationService;
+        this.referenceDataUseCase = referenceDataUseCase;
         this.chatService = chatService;
     }
 
     @Override
     public Conversation create(String title, String systemMessage) {
-        String userId = authenticationService.getCurrentUser();
+        UUID userId = referenceDataUseCase.getCurrentUserId();
 
         Conversation conversation = new Conversation();
         conversation.setId(UUID.randomUUID());
@@ -51,7 +50,7 @@ public class ConversationServiceImpl implements ConversationService {
 
     @Override
     public Conversation findById(UUID conversationId) {
-        String userId = authenticationService.getCurrentUser();
+        UUID userId = referenceDataUseCase.getCurrentUserId();
 
         return conversationRepository.findByIdAndUserId(conversationId, userId)
                 .orElseThrow(() -> new NotFoundException("Conversation", conversationId.toString()));
@@ -59,7 +58,7 @@ public class ConversationServiceImpl implements ConversationService {
 
     @Override
     public List<Conversation> findAllByUser() {
-        String userId = authenticationService.getCurrentUser();
+        UUID userId = referenceDataUseCase.getCurrentUserId();
 
         return conversationRepository.findAllByUserId(userId);
     }
@@ -88,7 +87,7 @@ public class ConversationServiceImpl implements ConversationService {
             throw new ParamException("REQUIRED", "At least one conversation ID must be provided", "ids");
         }
 
-        String userId = authenticationService.getCurrentUser();
+        UUID userId = referenceDataUseCase.getCurrentUserId();
 
         // Check if all ids are in the user scope before deleting any to avoid partial deletes
         conversationIdsToDelete.forEach(idToDelete -> conversationRepository.findByIdAndUserId(idToDelete, userId)

@@ -5,6 +5,8 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.util.StringUtils;
 
 import java.util.Map;
@@ -12,6 +14,7 @@ import java.util.Optional;
 
 public class OllamaChatClientFactory implements ChatClientFactory {
     private static final String PROVIDER_KEY = "ollama";
+    private static final long MAX_RETRIES = 2;
 
     @Override
     public boolean supports(String provider) {
@@ -32,6 +35,7 @@ public class OllamaChatClientFactory implements ChatClientFactory {
         OllamaChatModel chatModel = OllamaChatModel.builder()
                 .ollamaApi(apiBuilder.build())
                 .options(optionsBuilder.build())
+                .retryTemplate(new RetryTemplate(RetryPolicy.withMaxRetries(MAX_RETRIES)))
                 .build();
 
         return ChatClient.builder(chatModel).build();

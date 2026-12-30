@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public class Conversation {
     private UUID id;
-    private String userId;
+    private UUID userId;
     private String title;
     private String systemMessage;
     private Instant createdAt;
@@ -14,7 +14,7 @@ public class Conversation {
     public Conversation() {
     }
 
-    public Conversation(UUID id, String userId, String title, String systemMessage, Instant createdAt, Instant lastMessageAt) {
+    public Conversation(UUID id, UUID userId, String title, String systemMessage, Instant createdAt, Instant lastMessageAt) {
         this.id = id;
         this.userId = userId;
         this.title = title;
@@ -31,11 +31,11 @@ public class Conversation {
         this.id = id;
     }
 
-    public String getUserId() {
+    public UUID getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
+    public void setUserId(UUID userId) {
         this.userId = userId;
     }
 
