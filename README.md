@@ -49,19 +49,20 @@ Hexagonal architecture (Ports & Adapters): `client` (REST controllers/DTOs) → 
 ### Prerequisites
 
 - JDK 25
-- Docker (for the local PostgreSQL database and integration tests)
+- A PostgreSQL database with the `pgvector` extension available
 - An OpenAI-compatible API key and/or a running Ollama instance
 - An OAuth2/OIDC provider issuing JWTs (e.g. Keycloak) for authentication — not required in `local`/`test` profile,
   see [Security](#security)
 
-### Run the database
+### Database
 
-```bash
-cd infra/container
-docker compose up -d
-```
+The API needs a running PostgreSQL instance with `pgvector` installed and an existing database.
 
-This starts a PostgreSQL instance with the `pgvector` extension on port `5432`.
+The `conversation` schema, its tables and the PostgreSQL extensions are created by Liquibase when the application starts.
+
+> [!IMPORTANT]
+> On an empty database, start the Reference Data API first: it creates the `reference_data` schema, which the Knowledge
+> tables have foreign keys to.
 
 ### Run the application
 
