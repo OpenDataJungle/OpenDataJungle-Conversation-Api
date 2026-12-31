@@ -43,11 +43,11 @@ security:
 
 open-data-jungle:
   knowledge-api:
-    base-url: ${OPEN_DATA_JUNGLE_KNOWLEDGE_API_BASE_URL:http://host.docker.internal:8081/api/v1}
+    base-url: ${OPEN_DATA_JUNGLE_KNOWLEDGE_API_BASE_URL:http://localhost:8081/api/v1}
     search-semantic-path: ${OPEN_DATA_JUNGLE_KNOWLEDGE_API_SEARCH_SEMANTIC_PATH:/search/semantic}
     resource-content-path: ${OPEN_DATA_JUNGLE_KNOWLEDGE_API_RESOURCE_CONTENT_PATH:/resources}
   reference-data-api:
-    base-url: ${OPEN_DATA_JUNGLE_REFERENCE_DATA_API_BASE_URL:http://host.docker.internal:8083/api/v1}
+    base-url: ${OPEN_DATA_JUNGLE_REFERENCE_DATA_API_BASE_URL:http://localhost:8083/api/v1}
     user-me: ${OPEN_DATA_JUNGLE_REFERENCE_DATA_API_USER_ME:/users/me}
   chat:
     max-context-tokens: ${OPEN_DATA_JUNGLE_CHAT_MAX_CONTEXT_TOKENS:100000}
